@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vrei să fii Valentine-ul meu? ❤️</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Arial', sans-serif; }
+    body { overflow:hidden; position:relative; background:#000; }
+    
+    /* slideshow imagini */
+    #slideshow {
+      position: fixed;
+      top:0; left:0;
+      width:100vw; height:100vh;
+      z-index:-1;
+    }
+    #slideshow img {
+      position:absolute;
+      top:0; left:0;
+      width:100%; height:100%;
+      object-fit: contain;
+      opacity:0;
+      transition: opacity 1s ease-in-out;
+      background-color:#000;
+    }
+    #slideshow img.active { opacity:1; }
+
+    .overlay {
+      position:absolute; inset:0;
+      background: rgba(0,0,0,0.35);
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      text-align:center; color:white; padding:20px;
+      z-index:1;
+    }
+    .card {
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      padding: 30px;
+      border-radius: 20px;
+      max-width:500px;
+      animation: fadeIn 2s ease;
+    }
+    h1 { font-size:2.5rem; margin-bottom:15px; }
+    p { font-size:1.2rem; line-height:1.6; margin-bottom:20px; }
+
+    .heart {
+      position:absolute;
+      color:#ff4d6d; font-size:20px;
+      animation: floatUp 6s linear infinite;
+      opacity:0.7;
+      user-select:none; pointer-events:none;
+      z-index:0;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) scale(1); opacity:0; }
+      10% { opacity:1; }
+      100% { transform: translateY(-10vh) scale(1.5); opacity:0; }
+    }
+    @keyframes fadeIn { from {opacity:0; transform:scale(0.9);} to {opacity:1; transform:scale(1);} }
+
+    #musicBtn {
+      position:fixed; bottom:20px; right:20px;
+      background: rgba(255,77,109,0.9);
+      border:none; border-radius:50%;
+      width:55px; height:55px; font-size:22px;
+      color:white; cursor:pointer; box-shadow:0 0 15px rgba(255,77,109,0.6);
+      z-index:10; user-select:none;
+    }
+
+    #valentineBtn {
+      display:none;
+      margin-top:20px;
+      padding:15px 30px;
+      font-size:1.5rem;
+      color:white;
+      background: #ff4d6d;
+      border:none;
+      border-radius:30px;
+      cursor:pointer;
+      box-shadow:0 0 15px rgba(255,77,109,0.7);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Slideshow -->
+  <div id="slideshow">
+    <img src="poza1.jpg" class="active" />
+    <img src="poza2.jpg" />
+    <img src="poza3.jpg" />
+    <!-- adaugă mai multe poze după nevoie -->
+  </div>
+
+  <!-- Overlay mesaj -->
+  <div class="overlay">
+    <div class="card">
+      <h1>Happy Valentine’s Day ❤️</h1>
+      <p>
+        Te iubesc mai mult decât pot spune cuvintele.<br>
+        Mulțumesc că ești tu, că ești a mea<br>
+        și că faci fiecare zi mai frumoasă 🤍
+      </p>
+      <button id="valentineBtn">Vrei să fii Valentine-ul meu? 💌</button>
+    </div>
+  </div>
+
+  <!-- Muzica -->
+  <audio id="bgMusic" loop>
+    <source src="love.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Buton muzică -->
+  <button id="musicBtn" title="Play / Pause muzică">🔈</button>
+
+  <script>
+    // inimioare animate
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.textContent = "❤";
+      heart.style.left = Math.random()*100 + "vw";
+      heart.style.animationDuration = (4 + Math.random()*3) + "s";
+      document.body.appendChild(heart);
+      setTimeout(()=>heart.remove(),7000);
+    }
+    setInterval(createHeart,300);
+
+    // Muzica
+    const music = document.getElementById("bgMusic");
+    const musicBtn = document.getElementById("musicBtn");
+    let playing = false;
+    document.addEventListener("click", ()=>{
+      if(!playing){ music.play(); playing=true; musicBtn.textContent="🔊"; }
+    }, {once:true});
+
+    musicBtn.addEventListener("click", e=>{
+      e.stopPropagation();
+      if(music.paused){ music.play(); musicBtn.textContent="🔊"; }
+      else{ music.pause(); musicBtn.textContent="🔈"; }
+    });
+
+    // Slideshow
+    const slides = document.querySelectorAll("#slideshow img");
+    let current = 0;
+    function nextSlide(){
+      slides[current].classList.remove("active");
+      current = (current+1)%slides.length;
+      slides[current].classList.add("active");
+
+      // când ajunge la ultima poză, arată butonul Valentine
+      if(current === slides.length-1){
+        document.getElementById("valentineBtn").style.display = "inline-block";
+      }
+    }
+    setInterval(nextSlide, 4000); // schimbă poza la fiecare 4 sec
+
+    // Cerere Valentine
+    const valentineBtn = document.getElementById("valentineBtn");
+    valentineBtn.addEventListener("click", ()=>{
+      alert("🥰 Yesss! Te iubesc și eu! 🥰");
+    });
+  </script>
+
+</body>
+</html>
